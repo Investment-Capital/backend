@@ -22,7 +22,7 @@ export default {
       upgrade: z
         .object({
           type: z.enum(Upgrade),
-          amount: z.number(),
+          amount: z.number().gt(0),
           effect: z.enum(["addition", "multiplication"]),
         })
         .refine((data) => {
