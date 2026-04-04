@@ -4,7 +4,6 @@ import stockConfigSchema from "../../../database/schemas/stockConfig";
 import StockMarket from "../../../classes/stockMarket";
 import investors from "../../../database/schemas/investors";
 import Stock from "../../../classes/stock";
-import levelConfigSchema from "../../../database/schemas/levelConfig";
 import Investor from "../../../classes/investor";
 
 export default {
@@ -15,14 +14,13 @@ export default {
     amount: z.int().gte(1),
     id: z.string(),
   },
-  execute: async (_, req, res, investor) => {
+  execute: async (_, req, res, investor, upgradeCalculationConfigs) => {
     const { id, amount } = req.body;
 
-    const [stockConfig, levelConfigs, price] = await Promise.all([
+    const [stockConfig, price] = await Promise.all([
       stockConfigSchema.findOne({
         id,
       }),
-      levelConfigSchema.find(),
       StockMarket.price(id),
     ]);
 
@@ -32,8 +30,15 @@ export default {
       });
 
     const cost = price * amount;
-    const ownershipLimit = Stock.ownershipLimit(stockConfig);
-    const level = Investor.level(investor.xp, levelConfigs);
+    const ownershipLimit = Stock.ownershipLimit(
+      investor,
+      stockConfig,
+      upgradeCalculationConfigs,
+    );
+    const level = Investor.level(
+      investor.xp,
+      upgradeCalculationConfigs.levelConfigs,
+    );
 
     if (stockConfig.prestigeRequirement > investor.prestige)
       return res.json({

@@ -1,5 +1,5 @@
 import { config } from "dotenv";
-import express, { json, NextFunction, Request, Response } from "express";
+import express, { json, Request, Response } from "express";
 import Cache from "../types/cache";
 import Logger from "../classes/logger";
 import cors from "cors";
@@ -12,6 +12,8 @@ import z from "zod";
 import investors from "../database/schemas/investors";
 import Investor from "../classes/investor";
 import levelConfig from "../database/schemas/levelConfig";
+import shopConfig from "../database/schemas/shopConfig";
+
 config();
 
 const startApi = async (cache: Cache) => {
@@ -21,21 +23,12 @@ const startApi = async (cache: Cache) => {
   const server = http.createServer(expressApp);
   const app = enableWs(expressApp, server).app;
 
-  app.set("trust proxy", true);
   app.use(
     cors({
       origin: "*",
     }),
   );
   app.use(json());
-  app.use((error: any, _: any, res: Response, next: NextFunction) => {
-    if (error.type == "entity.parse.failed")
-      return res.json({
-        error: "Invalid JSON body",
-      });
-
-    next();
-  });
 
   for (const folder of fs.readdirSync(path.join(__dirname, "../api/routes"))) {
     for (const file of fs.readdirSync(
@@ -85,17 +78,12 @@ const startApi = async (cache: Cache) => {
         if ("authorized" in route && route.authorized) {
           const { authorization } = req.headers;
 
-          const [investor, levelConfigs] = await Promise.all([
-            investors.findOne(
-              {
-                "account.infomation.authorization": authorization,
-              },
-              {
-                _id: 0,
-                __v: 0,
-              },
-            ),
+          const [investor, levelConfigs, shopConfigs] = await Promise.all([
+            investors.findOne({
+              "account.infomation.authorization": authorization,
+            }),
             levelConfig.find(),
+            shopConfig.find(),
           ]);
 
           if (!investor)
@@ -108,8 +96,11 @@ const startApi = async (cache: Cache) => {
               error: "Invalid Permissions, route requires admin",
             });
 
-          Investor.giveXp(1, investor, levelConfigs);
-          return await route.execute(cache, req, res, investor.toObject());
+          Investor.giveXp(investor, 1, { levelConfigs, shopConfigs });
+          return await route.execute(cache, req, res, investor.toObject(), {
+            levelConfigs,
+            shopConfigs,
+          });
         }
 
         await route.execute(cache, req, res);

@@ -5,8 +5,16 @@ const levelConfig = new Schema<LevelConfig>({
   level: Number,
   xpRequired: Number,
   rewards: {
-    cash: Number,
-    stocks: { type: Map, of: Number },
+    cash: { type: Number, default: 0 },
+    stocks: { type: Map, of: Number, default: new Map() },
+    upgrades: {
+      type: Map,
+      of: {
+        effect: String,
+        amount: Number,
+      },
+      default: new Map(),
+    },
   },
 });
 

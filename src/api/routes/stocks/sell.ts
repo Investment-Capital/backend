@@ -13,7 +13,7 @@ export default {
   },
   authorized: true,
   method: "post",
-  execute: async (_, req, res, investor) => {
+  execute: async (_, req, res, investor, upgradeCalculationConfigs) => {
     const { id, amount } = req.body;
 
     if ((investor.stocks.get(id) ?? 0) < amount)
@@ -34,10 +34,12 @@ export default {
       });
 
     const salesPrice = Stock.salesPrice(
+      investor,
       price,
       amount,
       investor.stocks.get(id) ?? 0,
-      config
+      config,
+      upgradeCalculationConfigs,
     );
 
     await investors.updateOne(
@@ -49,7 +51,7 @@ export default {
           cash: salesPrice,
           [`stocks.${id}`]: -amount,
         },
-      }
+      },
     );
 
     res.json({ salesPrice });

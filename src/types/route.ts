@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import Cache from "./cache";
 import Investor from "./investor";
+import UpgradeCalculationConfigs from "./upgradeCalculationConfigs";
 
 type UnauthorizedHttpRoute = {
   authorized?: false;
@@ -14,7 +15,8 @@ type AuthorizedHttpRoute = {
     cache: Cache,
     req: Request,
     res: Response,
-    investor: Investor
+    investor: Investor,
+    upgradeCalculationConfigs: UpgradeCalculationConfigs,
   ) => any;
 };
 

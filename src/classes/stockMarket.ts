@@ -29,7 +29,6 @@ class StockMarket {
           date: { $first: "$date" },
         },
       },
-      { $project: { date: 1, price: 1, id: 1, _id: 0 } },
     ]);
 
   static history = (
@@ -50,7 +49,7 @@ class StockMarket {
         },
       },
       { $replaceRoot: { newRoot: "$doc" } },
-      { $project: { _id: 0, date: 1, price: 1 } },
+      { $project: { date: 1, price: 1 } },
     ]);
 }
 

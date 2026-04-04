@@ -28,19 +28,9 @@ const startDatabase = async (cache: Cache) => {
     });
 
     watcher.model
-      .watch(
-        [
-          {
-            $project: {
-              "fullDocument._id": 0,
-              "fullDocument.__v": 0,
-            },
-          },
-        ],
-        {
-          fullDocument: "required",
-        },
-      )
+      .watch([], {
+        fullDocument: "required",
+      })
       .on("change", (change) => watcher.execute(cache, change));
   }
 };

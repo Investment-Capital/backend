@@ -13,9 +13,7 @@ export default {
       },
       {
         "account.infomation": 0,
-        _id: 0,
-        __v: 0,
-      }
+      },
     );
 
     if (!investor)

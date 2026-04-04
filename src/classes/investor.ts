@@ -4,25 +4,40 @@ import LevelConfig from "../types/levelConfig";
 import StockConfig from "../types/stockConfig";
 import StockMarketHistory from "../types/stockMarketHistory";
 import Stock from "./stock";
+import Upgrade from "./upgrade";
+import UpgradeEnum from "../enums/upgrade";
+import UpgradeCalculationConfigs from "../types/upgradeCalculationConfigs";
 
 class Investor {
   static income = (
     investor: InvestorType,
     stockPrices: StockMarketHistory[],
     stockConfigs: StockConfig[],
+    upgradeCalculationConfigs: UpgradeCalculationConfigs,
   ) => {
     let income = 0;
 
     for (const stockId of investor.stocks.keys()) {
       const owned = investor.stocks.get(stockId);
-      const config = stockConfigs.find((config) => config.id == stockId);
+      const stockConfig = stockConfigs.find((config) => config.id == stockId);
       const price = stockPrices.find((data) => data.id == stockId)?.price;
 
-      if (!config || !price || !owned) continue;
-      income += Stock.calculateDividend(price, owned, config);
+      if (!stockConfig || !price || !owned) continue;
+      income += Stock.calculateDividend(
+        investor,
+        price,
+        owned,
+        stockConfig,
+        upgradeCalculationConfigs,
+      );
     }
 
-    return income;
+    return Upgrade.value(
+      investor,
+      UpgradeEnum.income,
+      income,
+      upgradeCalculationConfigs,
+    );
   };
 
   static level = (xp: number, levelConfigs: LevelConfig[]) => {
@@ -40,12 +55,24 @@ class Investor {
   };
 
   static giveXp = async (
-    amount: number,
     investor: InvestorType,
-    levelConfigs: LevelConfig[],
+    baseAmount: number,
+    upgradeCalculationConfigs: UpgradeCalculationConfigs,
   ) => {
-    const level = Investor.level(investor.xp, levelConfigs);
-    const newLevel = Investor.level(investor.xp + amount, levelConfigs);
+    const amount = Upgrade.value(
+      investor,
+      UpgradeEnum.xp,
+      baseAmount,
+      upgradeCalculationConfigs,
+    );
+    const level = Investor.level(
+      investor.xp,
+      upgradeCalculationConfigs.levelConfigs,
+    );
+    const newLevel = Investor.level(
+      investor.xp + amount,
+      upgradeCalculationConfigs.levelConfigs,
+    );
 
     const rewards = {
       cash: 0,
@@ -53,7 +80,9 @@ class Investor {
     };
 
     for (let rewardLevel = level + 1; rewardLevel <= newLevel; rewardLevel++) {
-      const config = levelConfigs.find((config) => config.level == rewardLevel);
+      const config = upgradeCalculationConfigs.levelConfigs.find(
+        (config) => config.level == rewardLevel,
+      );
       rewards.cash += config?.rewards.cash ?? 0;
       for (const [id, amount] of config?.rewards.stocks ?? []) {
         rewards.stocks.set(id, (rewards.stocks.get(id) ?? 0) + amount);
