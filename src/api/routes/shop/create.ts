@@ -29,7 +29,7 @@ export default {
           const config = upgradeConfig[data.type];
           return config.allowedEffects.includes(data.effect);
         }),
-      xp: z.number(),
+      xp: z.number().gt(0),
     }),
   },
   execute: async (_, req, res, __, { shopConfigs }) => {
