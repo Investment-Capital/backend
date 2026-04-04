@@ -2,6 +2,8 @@ import z from "zod";
 import Route from "../../../types/route";
 import Shop from "../../../classes/shop";
 import investors from "../../../database/schemas/investors";
+import Upgrade from "../../../classes/upgrade";
+import UpgradeEnum from "../../../enums/upgrade";
 
 export default {
   authorized: true,
@@ -10,9 +12,11 @@ export default {
   schema: {
     id: z.string(),
   },
-  execute: async (_, req, res, investor, { shopConfigs }) => {
+  execute: async (_, req, res, investor, upgradeCalculationConfigs) => {
     const { id } = req.body;
-    const config = shopConfigs.find((config) => config.id == id);
+    const config = upgradeCalculationConfigs.shopConfigs.find(
+      (config) => config.id == id,
+    );
 
     if (!config)
       return res.json({
@@ -33,6 +37,13 @@ export default {
         error: `This costs ${cost}, you don't have enough cash`,
       });
 
+    const xp = Upgrade.value(
+      investor,
+      UpgradeEnum.xp,
+      config.rewards.xp,
+      upgradeCalculationConfigs,
+    );
+
     await investors.updateOne(
       {
         "account.profile.id": investor.account.profile.id,
@@ -41,6 +52,7 @@ export default {
         $inc: {
           [`shop.${id}`]: 1,
           cash: -cost,
+          xp,
         },
       },
     );

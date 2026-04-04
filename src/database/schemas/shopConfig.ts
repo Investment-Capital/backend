@@ -9,10 +9,14 @@ const shopConfig = new Schema<ShopConfig>({
   basePrice: Number,
   tiers: Number,
   priceScale: Number,
-  upgrade: {
-    type: { type: String },
-    effect: String,
-    amount: Number,
+
+  rewards: {
+    upgrade: {
+      type: { type: String },
+      effect: String,
+      amount: Number,
+    },
+    xp: Number,
   },
 });
 

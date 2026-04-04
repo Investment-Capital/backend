@@ -9,7 +9,7 @@ export default {
   authorized: true,
   admin: true,
   schema: {
-    xpRequired: z.int().gte(1),
+    xpRequired: z.number().gte(0),
     rewards: z.object({
       cash: z.number().gte(0).optional(),
       stocks: z.record(z.string(), z.number().gt(0)).optional(),

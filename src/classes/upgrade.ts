@@ -47,8 +47,8 @@ class Upgrade {
 
     for (const config of upgradeCalculationConfigs.shopConfigs) {
       const tier = investor.shop.get(config.id);
-      if (tier && config.upgrade.type == upgrade)
-        upgrades.push(...new Array(tier).fill(config.upgrade));
+      if (tier && config.rewards.upgrade.type == upgrade)
+        upgrades.push(...new Array(tier).fill(config.rewards.upgrade));
     }
 
     return Upgrade.apply((config.baseValue ?? baseValue) as number, upgrades);

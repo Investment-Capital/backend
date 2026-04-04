@@ -5,7 +5,11 @@ type ShopConfig = {
   name: string;
   icon: string;
   id: string;
-  upgrade: Upgrade;
+
+  rewards: {
+    upgrade: Upgrade;
+    xp: number;
+  };
 
   basePrice: number;
   tiers: number;

@@ -18,16 +18,19 @@ export default {
     basePrice: z.number().gt(0),
     tiers: z.int().gte(1),
     priceScale: z.number().gt(0),
-    upgrade: z
-      .object({
-        type: z.enum(Upgrade),
-        amount: z.number(),
-        effect: z.enum(["addition", "multiplication"]),
-      })
-      .refine((data) => {
-        const config = upgradeConfig[data.type];
-        return config.allowedEffects.includes(data.effect);
-      }),
+    rewards: z.object({
+      upgrade: z
+        .object({
+          type: z.enum(Upgrade),
+          amount: z.number(),
+          effect: z.enum(["addition", "multiplication"]),
+        })
+        .refine((data) => {
+          const config = upgradeConfig[data.type];
+          return config.allowedEffects.includes(data.effect);
+        }),
+      xp: z.number(),
+    }),
   },
   execute: async (_, req, res, __, { shopConfigs }) => {
     const { name } = req.body;
