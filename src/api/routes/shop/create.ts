@@ -2,9 +2,8 @@ import z from "zod";
 import Route from "../../../types/route";
 import { randomUUID } from "crypto";
 import ShopConfig from "../../../types/shopConfig";
-import upgradeConfig from "../../../config/upgradeConfig";
-import Upgrade from "../../../enums/upgrade";
 import shopConfig from "../../../database/schemas/shopConfig";
+import upgradeSchema from "../../schemas/upgrade";
 
 export default {
   path: "/shop/create",
@@ -19,16 +18,7 @@ export default {
     tiers: z.int().gte(1),
     priceScale: z.number().gt(0),
     rewards: z.object({
-      upgrade: z
-        .object({
-          type: z.enum(Upgrade),
-          amount: z.number().gt(0),
-          effect: z.enum(["addition", "multiplication"]),
-        })
-        .refine((data) => {
-          const config = upgradeConfig[data.type];
-          return config.allowedEffects.includes(data.effect);
-        }),
+      upgrade: upgradeSchema,
       xp: z.number().gt(0),
     }),
   },

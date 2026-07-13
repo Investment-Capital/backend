@@ -1,7 +1,7 @@
 import z from "zod";
 import Route from "../../../types/route";
 import levelConfig from "../../../database/schemas/levelConfig";
-import upgradeConfig from "../../../config/upgradeConfig";
+import upgradesSchema from "../../schemas/upgrades";
 
 export default {
   path: "/levels/create",
@@ -9,25 +9,11 @@ export default {
   authorized: true,
   admin: true,
   schema: {
-    xpRequired: z.number().gte(0),
+    xpRequirement: z.number().gte(0),
     rewards: z.object({
-      cash: z.number().gte(0).optional(),
-      stocks: z.record(z.string(), z.number().gt(0)).optional(),
-      upgrades: z
-        .object(
-          Object.fromEntries(
-            Object.entries(upgradeConfig).map(([name, config]) => [
-              name,
-              z.object({
-                effect: z.enum(config.allowedEffects),
-                amount: z.number().gt(0),
-              }),
-            ]),
-          ),
-        )
-        .strict()
-        .partial()
-        .optional(),
+      cash: z.number().gte(0),
+      stocks: z.record(z.string(), z.number().gt(0)),
+      upgrades: upgradesSchema,
     }),
   },
   execute: async (_, req, res, __, { levelConfigs }) => {

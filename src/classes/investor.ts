@@ -45,10 +45,10 @@ class Investor {
 
     while (true) {
       const config = levelConfigs.find((config) => config.level == level + 1);
-      if (!config || config.xpRequired > xp) break;
+      if (!config || config.xpRequirement > xp) break;
 
       level += 1;
-      xp -= config.xpRequired;
+      xp -= config.xpRequirement;
     }
 
     return level;

@@ -2,8 +2,7 @@ import z from "zod";
 import Route from "../../../types/route";
 import Shop from "../../../classes/shop";
 import investors from "../../../database/schemas/investors";
-import Upgrade from "../../../classes/upgrade";
-import UpgradeEnum from "../../../enums/upgrade";
+import Investor from "../../../classes/investor";
 
 export default {
   authorized: true,
@@ -25,7 +24,7 @@ export default {
 
     const currentTier = investor.shop.get(id) ?? 0;
 
-    if (currentTier + 1 > config.tiers)
+    if (currentTier >= config.tiers)
       return res.json({
         error: `This shop item only has ${config.tiers} tiers, you are on tier ${currentTier} already`,
       });
@@ -37,13 +36,6 @@ export default {
         error: `This costs ${cost}, you don't have enough cash`,
       });
 
-    const xp = Upgrade.value(
-      investor,
-      UpgradeEnum.xp,
-      config.rewards.xp,
-      upgradeCalculationConfigs,
-    );
-
     await investors.updateOne(
       {
         "account.profile.id": investor.account.profile.id,
@@ -52,10 +44,10 @@ export default {
         $inc: {
           [`shop.${id}`]: 1,
           cash: -cost,
-          xp,
         },
       },
     );
+    Investor.giveXp(investor, config.rewards.xp, upgradeCalculationConfigs);
 
     res.json({ cost });
   },

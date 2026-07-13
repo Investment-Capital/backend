@@ -11,8 +11,7 @@ import enableWs from "express-ws";
 import z from "zod";
 import investors from "../database/schemas/investors";
 import Investor from "../classes/investor";
-import levelConfig from "../database/schemas/levelConfig";
-import shopConfig from "../database/schemas/shopConfig";
+import getUpgradeCalculationConfigs from "../functions/getUpgradeCalculationConfigs";
 
 config();
 
@@ -78,12 +77,11 @@ const startApi = async (cache: Cache) => {
         if ("authorized" in route && route.authorized) {
           const { authorization } = req.headers;
 
-          const [investor, levelConfigs, shopConfigs] = await Promise.all([
+          const [investor, upgradeCalculationConfigs] = await Promise.all([
             investors.findOne({
               "account.infomation.authorization": authorization,
             }),
-            levelConfig.find(),
-            shopConfig.find(),
+            getUpgradeCalculationConfigs(),
           ]);
 
           if (!investor)
@@ -96,11 +94,14 @@ const startApi = async (cache: Cache) => {
               error: "Invalid Permissions, route requires admin",
             });
 
-          Investor.giveXp(investor, 1, { levelConfigs, shopConfigs });
-          return await route.execute(cache, req, res, investor.toObject(), {
-            levelConfigs,
-            shopConfigs,
-          });
+          Investor.giveXp(investor, 1, upgradeCalculationConfigs);
+          return await route.execute(
+            cache,
+            req,
+            res,
+            investor.toObject(),
+            upgradeCalculationConfigs,
+          );
         }
 
         await route.execute(cache, req, res);

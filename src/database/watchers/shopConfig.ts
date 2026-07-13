@@ -5,6 +5,6 @@ export default {
   model: shopConfig,
   execute: (cache, change) => {
     if (change.operationType == "insert" || change.operationType == "update")
-      cache.events.emit("shop", change.fullDocument);
+      cache.events.emit("shopConfig", change.fullDocument);
   },
 } satisfies DatabaseWatcher;

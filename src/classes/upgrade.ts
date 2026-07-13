@@ -36,19 +36,31 @@ class Upgrade {
 
     let upgrades: Omit<UpgradeType, "type">[] = [];
 
+    // Apply the upgrades from the investors level
     const level = Investor.level(
       investor.xp,
       upgradeCalculationConfigs.levelConfigs,
     );
-    for (const config of upgradeCalculationConfigs.levelConfigs) {
+    for (const config of upgradeCalculationConfigs.levelConfigs.filter(
+      (config) => config.level <= level,
+    )) {
       const levelUpgrade = config.rewards.upgrades.get(upgrade);
-      if (config.level <= level && levelUpgrade) upgrades.push(levelUpgrade);
+      if (levelUpgrade) upgrades.push(levelUpgrade);
     }
 
+    // Apply the upgrades from what the investor has purchased from the shop
     for (const config of upgradeCalculationConfigs.shopConfigs) {
       const tier = investor.shop.get(config.id);
       if (tier && config.rewards.upgrade.type == upgrade)
         upgrades.push(...new Array(tier).fill(config.rewards.upgrade));
+    }
+
+    // Apply the upgrades from the investors prestige
+    for (const config of upgradeCalculationConfigs.prestigeConfigs.filter(
+      (config) => config.prestige <= investor.prestige,
+    )) {
+      const prestigeUpgrade = config.rewards.upgrades.get(upgrade);
+      if (prestigeUpgrade) upgrades.push(prestigeUpgrade);
     }
 
     return Upgrade.apply((config.baseValue ?? baseValue) as number, upgrades);

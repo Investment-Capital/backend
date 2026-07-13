@@ -2,7 +2,7 @@ import Upgrade from "./upgrade";
 
 type LevelConfig = {
   level: number;
-  xpRequired: number;
+  xpRequirement: number;
   rewards: {
     cash: number;
     stocks: Map<string, number>;

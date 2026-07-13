@@ -5,6 +5,6 @@ export default {
   model: levelConfig,
   execute: (cache, change) => {
     if (change.operationType == "insert" || change.operationType == "update")
-      cache.events.emit("levels", change.fullDocument);
+      cache.events.emit("levelConfig", change.fullDocument);
   },
 } satisfies DatabaseWatcher;

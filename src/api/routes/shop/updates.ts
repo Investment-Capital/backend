@@ -2,6 +2,6 @@ import Route from "../../../types/route";
 
 export default {
   method: "ws",
-  event: "shop",
+  event: "shopConfig",
   path: "/shop/updates",
 } satisfies Route;
