@@ -26,7 +26,7 @@ class Upgrade {
   ) => {
     const config = upgradeConfig[upgrade];
 
-    if (!config.baseValue && !baseValue)
+    if (config.baseValue == null && baseValue == undefined)
       throw new Error(
         `You need to apply a base value, as ${upgrade} has no default one`,
       );

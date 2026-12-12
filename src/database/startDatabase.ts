@@ -7,6 +7,8 @@ import Cache from "../types/cache";
 import DatabaseWatcher from "../types/databaseWatcher";
 config();
 
+const MASTER_INSTANCE = process.env.MASTER_INSTANCE == "true";
+
 const startDatabase = async (cache: Cache) => {
   for (const file of fs.readdirSync(path.join(__dirname, "./events"))) {
     const event: DatabaseEvent = (await import(`./events/${file}`)).default;
@@ -21,6 +23,8 @@ const startDatabase = async (cache: Cache) => {
     const watcher: DatabaseWatcher = (await import(`./watchers/${file}`))
       .default;
 
+    if (watcher.masterInstance && !MASTER_INSTANCE) continue;
+
     await watcher.model.syncIndexes();
     await connection.db?.command({
       collMod: watcher.model.collection.name,
@@ -30,6 +34,7 @@ const startDatabase = async (cache: Cache) => {
     watcher.model
       .watch([], {
         fullDocument: "required",
+        fullDocumentBeforeChange: "required",
       })
       .on("change", (change) => watcher.execute(cache, change));
   }

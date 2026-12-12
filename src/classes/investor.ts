@@ -55,6 +55,7 @@ class Investor {
   };
 
   static giveXp = async (
+    //  move to database watcher
     investor: InvestorType,
     baseAmount: number,
     upgradeCalculationConfigs: UpgradeCalculationConfigs,
